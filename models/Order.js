@@ -43,7 +43,7 @@ const orderSchema = new mongoose.Schema(
 
     orderStatus: {
       type: String,
-      enum: ["Placed", "Shipped", "Delivered", "Cancelled"],
+      enum: ["Placed", "Processing", "Shipped", "Out for Delivery", "Delivered", "Cancelled"],
       default: "Placed",
     },
 
@@ -66,6 +66,20 @@ const orderSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+
+    statusHistory: [
+      {
+        status: {
+          type: String,
+          enum: ["Placed", "Processing", "Shipped", "Out for Delivery", "Delivered", "Cancelled"],
+        },
+        timestamp: {
+          type: Date,
+          default: Date.now,
+        },
+        note: String,
+      },
+    ],
   },
   {
     timestamps: true,

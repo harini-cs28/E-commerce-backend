@@ -2,9 +2,7 @@ const Cart = require("../models/Cart");
 
 const getCart = async (req, res) => {
   try {
-    const cart = await Cart.findOne({ user: req.user.id }).populate(
-      "products.product"
-    );
+    const cart = await Cart.findOne({ user: req.user.id }).populate("products.product");
 
     if (!cart) {
       return res.status(200).json([]);
@@ -42,7 +40,7 @@ const addToCart = async (req, res) => {
       });
     } else {
       const itemIndex = cart.products.findIndex(
-        (p) => p.product.toString() === productId
+        (p) => p.product.id.toString() === productId
       );
 
       if (itemIndex > -1) {
@@ -67,7 +65,7 @@ const updateQuantity = async (req, res) => {
     const cart = await Cart.findOne({ user: req.user.id });
     if (!cart) return res.status(404).json({ error: "Cart not found" });
 
-    const item = cart.products.id(req.params.id);
+    const item = cart.products.find((p) => p.product.id.toString() === String(req.params.id));
     if (!item) return res.status(404).json({ error: "Item not found" });
 
     item.quantity = quantity;
@@ -84,9 +82,7 @@ const removeItem = async (req, res) => {
     const cart = await Cart.findOne({ user: req.user.id });
     if (!cart) return res.status(404).json({ error: "Cart not found" });
 
-    cart.products = cart.products.filter(
-      (p) => p._id.toString() !== req.params.id
-    );
+    cart.products = cart.products.filter((p) => p.product.id.toString() !== req.params.id);
 
     await cart.save();
 
